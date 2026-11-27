@@ -27,10 +27,9 @@ GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes' \
 
 A push from this machine is blocked by the local git hook. Run it in your own terminal.
 
-## After it is on GitHub
+## Issues
 
-1. `gh auth login -h github.com` as harisaisundhar (the `gh` here is signed in to the work host only).
-2. File the issues in `docs/ISSUES.md`. Each `###` heading is one issue; the next line is `Labels:`.
+Filed as 16 GitHub issues (the old list of 53, compacted into checklists). The index is `docs/ISSUES.md`. Start at [#1](https://github.com/harisaisundhar/Seedkv/issues/1).
 
 ## Where the code is
 
@@ -49,7 +48,6 @@ In order, from `docs/ISSUES.md`:
 1. STORM on the unmutated build (`0x428`, `0x2e7`). Blocks the 10k sweep and makes bug-hunt numbers noisy.
 2. The replica never calls `engine.Step`, so v2 compaction never runs. Also `Replica.Close` does not close the engine.
 3. `make sim SEEDS=1000` with `--engine v2`, then the 10k sweep.
-4. Hunt B18 and B19 with `--engine v2`.
-5. File the GitHub issues once `gh` is logged in to github.com.
+4. Hunt B18 and B19 with `--engine v2` ([#3](https://github.com/harisaisundhar/Seedkv/issues/3)).
 
 Do not flip the default engine to v2, and do not start the ecosystem work (phase 10), until the sweep is clean.
