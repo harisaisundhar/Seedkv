@@ -1,0 +1,14 @@
+version: "2"
+linters:
+  default: standard
+  enable:
+    - staticcheck
+    - errorlint
+    - gosec
+  settings:
+    gosec:
+      excludes:
+        - G304 # file paths come from operator flags
+formatters:
+  enable:
+    - gofmt

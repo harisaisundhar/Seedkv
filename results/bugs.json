@@ -1,0 +1,364 @@
+{
+  "budget_minutes": 4,
+  "budget_seeds": 2000,
+  "bugs": [
+    {
+      "id": "B01",
+      "name": "Commit a previous term's entry by counting replicas",
+      "source": "Raft §5.4.2, Figure 8",
+      "expected_detector": "SMS, LIN",
+      "needs": [
+        "Crash",
+        "Partition"
+      ],
+      "found": true,
+      "seed": "0x2e7",
+      "nodes": 5,
+      "seeds_tried": 744,
+      "virtual_to_find": "6h11m53s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 49766 queued (a normal run has under 200k)",
+      "tokens": 36,
+      "min_tokens": 16,
+      "min_fault_phase": "20s",
+      "replays": "3/3",
+      "control": "DIRTY: the minimized schedule fails without the bug: STORM",
+      "artifacts": "artifacts/bugs/B01/0x2e7",
+      "wall_seconds": 263.340105667
+    },
+    {
+      "id": "B02",
+      "name": "Vote or term not durable before the vote reply",
+      "source": "Raft Figure 2",
+      "expected_detector": "ES",
+      "needs": [
+        "Crash"
+      ],
+      "found": false,
+      "seeds_tried": 2000,
+      "virtual_to_find": "16h40m0s",
+      "control": "clean (500 seeds)",
+      "wall_seconds": 31.074878208
+    },
+    {
+      "id": "B03",
+      "name": "AppendEntries acked before the entries are durable",
+      "source": "Raft Figure 2",
+      "expected_detector": "DUR, SMS",
+      "needs": [
+        "Crash"
+      ],
+      "found": true,
+      "seed": "0x16",
+      "nodes": 5,
+      "seeds_tried": 23,
+      "virtual_to_find": "11m25s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 2165 queued (a normal run has under 200k)",
+      "tokens": 15,
+      "min_tokens": 3,
+      "min_fault_phase": "20s",
+      "replays": "3/3",
+      "control": "clean (23 seeds)",
+      "artifacts": "artifacts/bugs/B03/0x16",
+      "wall_seconds": 170.09095075
+    },
+    {
+      "id": "B04",
+      "name": "ReadIndex served without confirming leadership",
+      "source": "Ongaro thesis §6.4",
+      "expected_detector": "LIN",
+      "needs": [
+        "Partition"
+      ],
+      "found": true,
+      "seed": "0x5",
+      "nodes": 3,
+      "seeds_tried": 6,
+      "virtual_to_find": "3m0s",
+      "checker": "LIN",
+      "msg": "history of 218 operations is not linearizable",
+      "tokens": 28,
+      "min_tokens": 1,
+      "min_fault_phase": "20s",
+      "replays": "3/3",
+      "control": "clean (6 seeds)",
+      "artifacts": "artifacts/bugs/B04/0x5",
+      "wall_seconds": 1.613620875
+    },
+    {
+      "id": "B05",
+      "name": "Lease read with CheckQuorum off",
+      "source": "Ongaro thesis §6.4.1; raft-rs#141",
+      "expected_detector": "LIN",
+      "needs": [
+        "Partition"
+      ],
+      "found": true,
+      "seed": "0x2e7",
+      "nodes": 5,
+      "seeds_tried": 744,
+      "virtual_to_find": "6h11m53s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 49766 queued (a normal run has under 200k)",
+      "tokens": 36,
+      "min_tokens": 16,
+      "min_fault_phase": "20s",
+      "replays": "3/3",
+      "control": "DIRTY: the minimized schedule fails without the bug: STORM",
+      "artifacts": "artifacts/bugs/B05/0x2e7",
+      "wall_seconds": 262.2050955
+    },
+    {
+      "id": "B06",
+      "name": "No PreVote: a rejoining node bumps the term",
+      "source": "Ongaro thesis ch. 9",
+      "expected_detector": "LIVE",
+      "needs": [
+        "Partition"
+      ],
+      "found": true,
+      "seed": "0x2e7",
+      "nodes": 5,
+      "seeds_tried": 744,
+      "virtual_to_find": "6h11m53s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 49766 queued (a normal run has under 200k)",
+      "tokens": 36,
+      "min_tokens": 16,
+      "min_fault_phase": "20s",
+      "replays": "3/3",
+      "control": "DIRTY: the minimized schedule fails without the bug: STORM",
+      "artifacts": "artifacts/bugs/B06/0x2e7",
+      "wall_seconds": 263.7753145
+    },
+    {
+      "id": "B07",
+      "name": "No CheckQuorum: an isolated leader never steps down",
+      "source": "Cloudflare, Nov 2020",
+      "expected_detector": "LIVE, LIN",
+      "needs": [
+        "Partial"
+      ],
+      "found": false,
+      "seeds_tried": 2000,
+      "virtual_to_find": "16h40m0s",
+      "control": "clean (500 seeds)",
+      "wall_seconds": 32.253600375
+    },
+    {
+      "id": "B08",
+      "name": "A late append truncates without a real conflict",
+      "source": "Raft Figure 2, AppendEntries rule 3",
+      "expected_detector": "LM, SMS, DUR",
+      "needs": [
+        "Delay"
+      ],
+      "found": true,
+      "seed": "0x0",
+      "nodes": 3,
+      "seeds_tried": 1,
+      "virtual_to_find": "14s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 2861 queued (a normal run has under 200k)",
+      "min_fault_phase": "15.801910538s",
+      "replays": "3/3",
+      "control": "clean (1 seeds)",
+      "artifacts": "artifacts/bugs/B08/0x0",
+      "wall_seconds": 133.721285
+    },
+    {
+      "id": "B09",
+      "name": "A stale reply moves match backwards",
+      "source": "SandTable (RaftOS)",
+      "expected_detector": "SMS",
+      "needs": [
+        "Dup",
+        "Delay"
+      ],
+      "found": false,
+      "seeds_tried": 2000,
+      "virtual_to_find": "16h40m0s",
+      "control": "clean (500 seeds)",
+      "wall_seconds": 32.740065917
+    },
+    {
+      "id": "B10",
+      "name": "Follower commit not bounded by the last new entry",
+      "source": "Raft Figure 2, AppendEntries rule 5",
+      "expected_detector": "SMS",
+      "needs": [
+        "Delay",
+        "Crash"
+      ],
+      "found": false,
+      "seeds_tried": 2000,
+      "virtual_to_find": "16h40m0s",
+      "control": "clean (500 seeds)",
+      "wall_seconds": 29.910967
+    },
+    {
+      "id": "B11",
+      "name": "No session dedup: a retry applies twice",
+      "source": "Ongaro thesis §6.3",
+      "expected_detector": "EO, LIN",
+      "needs": [
+        "Loss"
+      ],
+      "found": true,
+      "seed": "0x0",
+      "nodes": 3,
+      "seeds_tried": 1,
+      "virtual_to_find": "2s",
+      "checker": "EO",
+      "msg": "client 3 seq 32 executed at index 51 and again at 54",
+      "tokens": 1,
+      "min_fault_phase": "2.362767948s",
+      "replays": "3/3",
+      "control": "clean (1 seeds)",
+      "artifacts": "artifacts/bugs/B11/0x0",
+      "wall_seconds": 0.152955
+    },
+    {
+      "id": "B12",
+      "name": "Mid-log corruption truncated as a torn tail",
+      "source": "Alagappan et al., FAST'18",
+      "expected_detector": "DUR, SMS",
+      "needs": [
+        "BitFlip"
+      ],
+      "found": true,
+      "seed": "0x33",
+      "nodes": 5,
+      "seeds_tried": 52,
+      "virtual_to_find": "25m35s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 50106 queued (a normal run has under 200k)",
+      "tokens": 19,
+      "min_tokens": 2,
+      "min_fault_phase": "3.385276677s",
+      "replays": "3/3",
+      "control": "clean (52 seeds)",
+      "artifacts": "artifacts/bugs/B12/0x33",
+      "wall_seconds": 210.707440917
+    },
+    {
+      "id": "B13",
+      "name": "No directory fsync after rename or create",
+      "source": "Pillai et al., OSDI'14",
+      "expected_detector": "DUR",
+      "needs": [
+        "Crash"
+      ],
+      "found": true,
+      "seed": "0x0",
+      "nodes": 3,
+      "seeds_tried": 1,
+      "virtual_to_find": "25s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 1070 queued (a normal run has under 200k)",
+      "tokens": 1,
+      "min_tokens": 1,
+      "min_fault_phase": "20s",
+      "replays": "3/3",
+      "control": "clean (1 seeds)",
+      "artifacts": "artifacts/bugs/B13/0x0",
+      "wall_seconds": 100.526572458
+    },
+    {
+      "id": "B14",
+      "name": "A snapshot older than the commit index is installed",
+      "source": "etcd-io/raft#108",
+      "expected_detector": "SMS, CM",
+      "needs": [
+        "SnapshotPressure",
+        "Delay"
+      ],
+      "found": true,
+      "seed": "0x0",
+      "nodes": 3,
+      "seeds_tried": 1,
+      "virtual_to_find": "15s",
+      "checker": "CM",
+      "msg": "n2 installed a snapshot at 650 after applying 651",
+      "min_fault_phase": "16.29467683s",
+      "replays": "3/3",
+      "control": "clean (1 seeds)",
+      "artifacts": "artifacts/bugs/B14/0x0",
+      "wall_seconds": 0.570525417
+    },
+    {
+      "id": "B15",
+      "name": "Membership change before a current-term commit",
+      "source": "Ongaro, raft-dev 2015",
+      "expected_detector": "ES, SMS",
+      "needs": [
+        "Membership",
+        "Crash",
+        "Partition"
+      ],
+      "found": false,
+      "seeds_tried": 2000,
+      "virtual_to_find": "16h40m0s",
+      "control": "clean (500 seeds)",
+      "wall_seconds": 27.990880917
+    },
+    {
+      "id": "B16",
+      "name": "fsync error retried and treated as success",
+      "source": "fsyncgate (PostgreSQL, 2018)",
+      "expected_detector": "DUR",
+      "needs": [
+        "EIO",
+        "Crash"
+      ],
+      "found": true,
+      "seed": "0x84",
+      "nodes": 3,
+      "seeds_tried": 133,
+      "virtual_to_find": "1h6m30s",
+      "checker": "STORM",
+      "msg": "message storm: 5000001 events processed, 1004 queued (a normal run has under 200k)",
+      "tokens": 26,
+      "min_tokens": 7,
+      "min_fault_phase": "20s",
+      "replays": "3/3",
+      "control": "clean (133 seeds)",
+      "artifacts": "artifacts/bugs/B16/0x84",
+      "wall_seconds": 186.885266
+    },
+    {
+      "id": "B17",
+      "name": "Torn record accepted: length trusted, CRC skipped",
+      "source": "LevelDB log format; etcd isTornEntry",
+      "expected_detector": "DUR, SMS",
+      "needs": [
+        "TornWrite",
+        "Crash"
+      ],
+      "found": true,
+      "seed": "0x5",
+      "nodes": 3,
+      "seeds_tried": 6,
+      "virtual_to_find": "2m41s",
+      "checker": "SMS",
+      "msg": "n2 applied a different entry at index 68",
+      "tokens": 28,
+      "min_tokens": 4,
+      "min_fault_phase": "11.738609769s",
+      "replays": "3/3",
+      "control": "clean (6 seeds)",
+      "artifacts": "artifacts/bugs/B17/0x5",
+      "wall_seconds": 1.9163831660000001
+    }
+  ],
+  "env": {
+    "commit": "untracked",
+    "cores": 16,
+    "cpu": "Apple M3 Max",
+    "date": "2026-11-27T17:37:36Z",
+    "go": "go1.27.4",
+    "os": "darwin/arm64",
+    "version": "dev"
+  }
+}

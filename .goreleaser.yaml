@@ -1,0 +1,48 @@
+version: 2
+project_name: seedkv
+
+builds:
+  - id: seedkv
+    main: ./cmd/seedkv
+    binary: seedkv
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{.Version}}"]
+  - id: seedkvctl
+    main: ./cmd/seedkvctl
+    binary: seedkvctl
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{.Version}}"]
+  - id: seedkv-sim
+    main: ./cmd/seedkv-sim
+    binary: seedkv-sim
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{.Version}}"]
+
+archives:
+  - formats: [tar.gz]
+    files: [LICENSE, NOTICE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+sboms:
+  - artifacts: archive
+
+dockers_v2:
+  - ids: [seedkv, seedkvctl]
+    images: ["ghcr.io/harisaisundhar/seedkv"]
+    tags: ["{{.Version}}", "latest"]
+    dockerfile: Dockerfile.release
+    platforms: [linux/amd64, linux/arm64]
+
+changelog:
+  use: github

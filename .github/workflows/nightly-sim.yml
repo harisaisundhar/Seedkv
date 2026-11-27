@@ -1,0 +1,40 @@
+name: nightly-sim
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: make build
+      - name: 10k seeds from a date-derived offset
+        id: sweep
+        run: |
+          FROM=$(( $(date +%s) / 86400 * 10000 ))
+          echo "from=$FROM" >> "$GITHUB_OUTPUT"
+          mkdir -p artifacts
+          ./bin/seedkv-sim sweep --seeds 10000 --from $FROM --nodes 3,5 --parallel 4 --out artifacts > artifacts/sweep.json
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: nightly-sim-artifacts
+          path: artifacts/
+      - name: open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --label sim-failure \
+            --title "nightly sim failure (from seed ${{ steps.sweep.outputs.from }})" \
+            --body "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Download the artifacts and run the replay line printed in the log."

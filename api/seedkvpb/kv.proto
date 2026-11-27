@@ -1,0 +1,137 @@
+// The seedkv client API. Its shape follows etcd's rpc.proto, deliberately smaller.
+syntax = "proto3";
+
+package seedkv.v1;
+
+option go_package = "github.com/harisaisundhar/seedkv/api/seedkvpb";
+
+service KV {
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  rpc CAS(CASRequest) returns (CASResponse);
+  rpc Scan(ScanRequest) returns (ScanResponse);
+}
+
+service Session {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+}
+
+service Cluster {
+  // Status reports the leader, term, commit, applied and members.
+  rpc Status(StatusRequest) returns (StatusResponse);
+  // MemberAdd adds a node as a learner.
+  rpc MemberAdd(MemberAddRequest) returns (MemberResponse);
+  rpc MemberPromote(MemberPromoteRequest) returns (MemberResponse);
+  rpc MemberRemove(MemberRemoveRequest) returns (MemberResponse);
+}
+
+enum ReadMode {
+  LINEARIZABLE = 0;
+  LEASE = 1;
+  STALE = 2;
+}
+
+// Header makes a write exactly-once: a retry reuses the same (client_id, seq).
+message Header {
+  uint64 client_id = 1;
+  uint64 seq = 2;
+}
+
+message GetRequest {
+  bytes key = 1;
+  ReadMode mode = 2;
+}
+message GetResponse {
+  bool found = 1;
+  bytes value = 2;
+  uint64 version = 3;
+  uint64 read_index = 4;
+}
+
+message PutRequest {
+  Header h = 1;
+  bytes key = 2;
+  bytes value = 3;
+}
+message PutResponse {
+  uint64 version = 1;
+  uint64 prev_version = 2;
+}
+
+message DeleteRequest {
+  Header h = 1;
+  bytes key = 2;
+}
+message DeleteResponse {
+  bool existed = 1;
+}
+
+message CASRequest {
+  Header h = 1;
+  bytes key = 2;
+  bytes expect = 3;
+  bool expect_absent = 4;
+  bytes value = 5;
+}
+message CASResponse {
+  bool ok = 1;
+  bytes current = 2;
+  uint64 version = 3;
+}
+
+message ScanRequest {
+  bytes start = 1;
+  bytes end = 2;
+  uint32 limit = 3;
+  ReadMode mode = 4;
+}
+message ScanResponse {
+  repeated KeyValue kvs = 1;
+  bytes next = 2;
+}
+message KeyValue {
+  bytes key = 1;
+  bytes value = 2;
+  uint64 version = 3;
+}
+
+message RegisterRequest {}
+message RegisterResponse {
+  uint64 client_id = 1;
+}
+
+message StatusRequest {}
+message Member {
+  uint64 id = 1;
+  string peer_addr = 2;
+  string client_addr = 3;
+  bool learner = 4;
+  uint64 match = 5;
+  uint64 next = 6;
+}
+message StatusResponse {
+  uint64 id = 1;
+  string role = 2;
+  uint64 term = 3;
+  uint64 leader = 4;
+  string leader_addr = 5;
+  uint64 commit = 6;
+  uint64 applied = 7;
+  uint64 checkpoint = 8;
+  repeated Member members = 9;
+}
+
+message MemberAddRequest {
+  uint64 id = 1;
+  string peer_addr = 2;
+}
+message MemberPromoteRequest {
+  uint64 id = 1;
+}
+message MemberRemoveRequest {
+  uint64 id = 1;
+}
+message MemberResponse {
+  repeated Member members = 1;
+}

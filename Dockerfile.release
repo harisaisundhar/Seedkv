@@ -1,0 +1,8 @@
+# Used by goreleaser, which provides prebuilt binaries per platform.
+FROM gcr.io/distroless/static:nonroot
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/seedkv ${TARGETPLATFORM}/seedkvctl /usr/local/bin/
+USER nonroot
+VOLUME /data
+EXPOSE 7001 7101 7201
+ENTRYPOINT ["seedkv"]

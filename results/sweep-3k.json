@@ -1,0 +1,39 @@
+{
+  "seeds": 3000,
+  "from": 0,
+  "nodes": [
+    3,
+    5
+  ],
+  "swarm": true,
+  "runs": 6000,
+  "virtual_hours": 49.9,
+  "client_ops": 4738565,
+  "distinct_states": 557932,
+  "crashes": 8718,
+  "faults": 131127,
+  "violations": 1,
+  "by_checker": {
+    "STORM": 1
+  },
+  "failures": [
+    {
+      "seed": "0x428",
+      "nodes": 5,
+      "checker": "STORM",
+      "at": "20.821607424s",
+      "msg": "message storm: 5000001 events processed, 49619 queued (a normal run has under 200k)"
+    }
+  ],
+  "lin_unchecked": 0,
+  "wall_seconds": 60.268608084,
+  "env": {
+    "commit": "untracked",
+    "cores": 16,
+    "cpu": "Apple M3 Max",
+    "date": "2026-11-27T17:01:58Z",
+    "go": "go1.27.4",
+    "os": "darwin/arm64",
+    "version": "dev"
+  }
+}
