@@ -63,7 +63,7 @@ func New(eng engine.DB, ttl int64) *StateMachine {
 }
 
 func (s *StateMachine) Engine() engine.DB { return s.eng }
-func (s *StateMachine) Applied() uint64        { return s.eng.AppliedIndex() }
+func (s *StateMachine) Applied() uint64   { return s.eng.AppliedIndex() }
 
 // Get reads a user key. The caller has already made the read linearizable.
 func (s *StateMachine) Get(key []byte) ([]byte, uint64, bool) {
