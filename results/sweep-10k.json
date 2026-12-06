@@ -1,0 +1,61 @@
+{
+  "seeds": 10000,
+  "from": 0,
+  "nodes": [
+    3,
+    5
+  ],
+  "swarm": true,
+  "runs": 20000,
+  "virtual_hours": 166.6,
+  "client_ops": 15743388,
+  "distinct_states": 1886476,
+  "crashes": 29416,
+  "faults": 444819,
+  "violations": 4,
+  "by_checker": {
+    "DUR": 2,
+    "LC": 2
+  },
+  "failures": [
+    {
+      "seed": "0x191d",
+      "nodes": 5,
+      "checker": "DUR",
+      "at": "30s",
+      "msg": "acknowledged index 16 is applied on 1 nodes, need 2\n  n1 follower term=5 commit=124 applied=124 log=[1,126] voters=[2 3 5] learners=[]\n  n2 candidate term=5 commit=0 applied=0 log=[1,124] voters=[1 2 3 5] learners=[]\n  n3 candidate term=5 commit=0 applied=0 log=[1,124] voters=[1 2 3 5] learners=[]\n  n4 follower term=1 commit=14 applied=14 log=[1,14] voters=[1 2 3 5] learners=[]\n  n5 down\n  n6 follower term=0 commit=0 applied=0 log=[1,0] voters=[1 2 3 4 5] learners=[]"
+    },
+    {
+      "seed": "0x1e01",
+      "nodes": 3,
+      "checker": "LC",
+      "at": "8.213949487s",
+      "msg": "n1 leads term 19 without committed entry 228"
+    },
+    {
+      "seed": "0x218a",
+      "nodes": 3,
+      "checker": "LC",
+      "at": "12.998576948s",
+      "msg": "n2 leads term 2 without committed entry 401"
+    },
+    {
+      "seed": "0x223a",
+      "nodes": 5,
+      "checker": "DUR",
+      "at": "30s",
+      "msg": "acknowledged index 102 is applied on 1 nodes, need 2\n  n1 down\n  n2 candidate term=2 commit=101 applied=101 log=[102,102] voters=[1 2 4 5] learners=[]\n  n3 candidate term=2 commit=41 applied=41 log=[42,42] voters=[1 2 3 4 5] learners=[]\n  n4 follower term=2 commit=102 applied=102 log=[103,104] voters=[1 2 5] learners=[]\n  n5 candidate term=2 commit=101 applied=101 log=[102,102] voters=[1 2 4 5] learners=[]\n  n6 follower term=0 commit=0 applied=0 log=[1,0] voters=[1 2 3 4 5] learners=[]"
+    }
+  ],
+  "lin_unchecked": 0,
+  "wall_seconds": 609.258870639,
+  "env": {
+    "commit": "f313c1c",
+    "cores": 9,
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "date": "2026-12-06T10:03:52Z",
+    "go": "go1.27.0",
+    "os": "linux/amd64",
+    "version": "v0.1.0-3-gf313c1c"
+  }
+}
