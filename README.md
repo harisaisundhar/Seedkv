@@ -70,6 +70,8 @@ Then dig in:
 
 **The promise:** nothing is acknowledged, voted for or sent before it's on disk, and a failed fsync stops the node instead of pretending.
 
+See [Research and prior art](docs/RESEARCH.md) for the design sources and a trace viewer screenshot.
+
 ## 📊 Receipts
 
 - [`results/sweep-3k.json`](results/sweep-3k.json): 6,000 runs, 50 virtual hours, 4.7M client ops, 131k injected faults, 60 s on a laptop. 1 open storm, tracked in [ISSUES](docs/ISSUES.md).
