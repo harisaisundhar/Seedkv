@@ -493,6 +493,52 @@ func TestRejectOnlyRetriesWhenProbeMovesBack(t *testing.T) {
 	}
 }
 
+func TestFollowerWithDivergentUncommittedTailCatchesUp(t *testing.T) {
+	c := &cluster{nodes: map[uint64]*Node{}}
+	for _, id := range []uint64{1, 2, 3} {
+		tail := Entry{Index: 2, Term: 2, Data: []byte("winning tail")}
+		if id == 3 {
+			tail = Entry{Index: 2, Term: 1, Data: []byte("old tail")}
+		}
+		n, err := New(Config{
+			ID: id, Peers: []uint64{1, 2, 3}, Term: 2, Applied: 1,
+			Log:  []Entry{{Index: 1, Term: 1, Data: []byte("common prefix")}, tail},
+			Rand: func(int) int { return 0 },
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		n.ticks = uint64(n.electionTicks) // past the boot lease
+		c.nodes[id] = n
+	}
+
+	rejected := false
+	c.drop = func(m Message) bool {
+		if m.Type == MsgAppResp && m.From == 3 && m.Index == 2 && m.Reject {
+			rejected = true
+		}
+		return false
+	}
+	lead := c.nodes[1]
+	lead.startElection()
+	c.take(lead)
+	c.flush()
+	c.run(3)
+
+	if !rejected {
+		t.Fatal("expected an initial reject from the follower with a divergent tail")
+	}
+	f := c.nodes[3]
+	if f.Commit() != lead.Commit() || f.Commit() < 3 {
+		t.Fatalf("follower commit %d, leader commit %d", f.Commit(), lead.Commit())
+	}
+	common, commonOK := f.Entry(1)
+	tail, tailOK := f.Entry(2)
+	if !commonOK || string(common.Data) != "common prefix" || !tailOK || tail.Term != 2 || string(tail.Data) != "winning tail" {
+		t.Fatalf("unexpected repaired log: prefix %+v, tail %+v", common, tail)
+	}
+}
+
 func TestRejectHintSkipsATerm(t *testing.T) {
 	f := follower(t, 1, 1, 2, 2, 2)
 	if got := f.findConflictByTerm(5, 1); got != 2 {
