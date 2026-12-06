@@ -465,6 +465,34 @@ func TestStaleReplyDoesNotLowerMatch(t *testing.T) {
 	}
 }
 
+func TestRejectOnlyRetriesWhenProbeMovesBack(t *testing.T) {
+	c := newCluster(t)
+	c.run(30)
+	lead := c.leader(t)
+	peer := c.ids()[0]
+	if peer == lead.ID() {
+		peer = c.ids()[1]
+	}
+	pr := lead.prs[peer]
+	matched := pr.match
+	if matched == 0 || pr.next != matched+1 {
+		t.Fatalf("expected progress at the acknowledged boundary, got match %d next %d", pr.match, pr.next)
+	}
+	lead.msgs = nil
+	reject := Message{Type: MsgAppResp, From: peer, To: lead.ID(), Term: lead.Term(), Reject: true, Index: matched}
+	lead.Step(reject)
+	if len(lead.msgs) != 0 || pr.match != matched || pr.next != matched+1 {
+		t.Fatalf("rejection at the boundary should leave progress unchanged and queue nothing; progress %+v, messages %+v", pr, lead.msgs)
+	}
+
+	// With no acknowledged entries, the same rejection can move a probe back.
+	pr.match = 0
+	lead.Step(reject)
+	if pr.next != 1 || len(lead.msgs) != 1 || lead.msgs[0].Type != MsgApp || lead.msgs[0].Index != 0 {
+		t.Fatalf("rejection above match should send one earlier probe; progress %+v, messages %+v", pr, lead.msgs)
+	}
+}
+
 func TestRejectHintSkipsATerm(t *testing.T) {
 	f := follower(t, 1, 1, 2, 2, 2)
 	if got := f.findConflictByTerm(5, 1); got != 2 {
