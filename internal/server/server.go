@@ -224,11 +224,13 @@ func (s *Server) Run(ctx context.Context) error {
 	if admin != nil {
 		go func() { errc <- serveErr(admin.Serve(al)) }()
 	}
+	// Snapshot the recovered membership before the loop takes ownership.
+	startupVoters := s.rep.Voters()
 	loopc := make(chan error, 1)
 	go func() { loopc <- s.loop(ctx) }()
 	s.ready.Store(true)
 	s.cfg.Log.Info("seedkv node up", "id", s.cfg.ID, "client", cl.Addr().String(), "peer", pl.Addr().String(),
-		"admin", s.cfg.AdminAddr, "read_mode", s.cfg.ReadMode, "engine", s.cfg.Engine, "voters", s.rep.Voters())
+		"admin", s.cfg.AdminAddr, "read_mode", s.cfg.ReadMode, "engine", s.cfg.Engine, "voters", startupVoters)
 
 	var runErr error
 	select {
