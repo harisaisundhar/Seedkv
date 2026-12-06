@@ -690,8 +690,11 @@ func (n *Node) onAppResp(m Message) {
 		pr.ack = m.Context
 	}
 	if m.Reject {
-		if m.Index != pr.next-1 {
-			return // a reply to an older probe
+		if m.Index <= pr.match || m.Index != pr.next-1 {
+			// A rejection may only move an outstanding probe backwards.
+			// Never retry synchronously at the acknowledged boundary: the
+			// retry would have the same predecessor and could be rejected again.
+			return
 		}
 		next := m.Index
 		if probe := n.findConflictByTerm(m.Match, m.LogTerm); probe+1 < next {
